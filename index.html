@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Valentine's Story</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            background-color: #b31217; 
+            background-repeat: repeat;
+            background-size: 300px;
+            transition: background 0.8s ease;
+        }
+
+        #main-img, #final-video {
+            max-width: 90%;
+            max-height: 75%; 
+            object-fit: contain;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        #final-video {
+            display: none; 
+            background: black;
+        }
+
+        #choice-container {
+            display: none; 
+            margin-top: 20px;
+            gap: 20px;
+            z-index: 110;
+        }
+
+        .btn-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn, .choice-btn {
+            padding: 12px 30px;
+            background-color: white;
+            color: #b31217;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .choice-btn:hover {
+            transform: scale(1.1);
+        }
+
+        #prevBtn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+        }
+
+        #prevBtn:disabled { display: none; }
+    </style>
+</head>
+<body id="bg" style="background-image: url('roses.jpg');">
+
+    <img id="main-img" src="rose_day.png" alt="Valentine">
+    
+    <video id="final-video" controls>
+        <source src="ask.mp4" type="video/mp4">
+    </video>
+
+    <div id="choice-container">
+        <button class="choice-btn" onclick="changePage(1)">Yes! ❤️</button>
+        <button class="choice-btn" onclick="changePage(1)">Yes! ❤️</button>
+    </div>
+
+    <div class="btn-container">
+        <button id="prevBtn" class="nav-btn" onclick="changePage(-1)" disabled>← Back</button>
+        <button id="nextBtn" class="nav-btn" onclick="changePage(1)">Next →</button>
+    </div>
+
+    <script>
+        const pages = [
+            { main: "rose_day.png", bg: "roses.jpg", isVideo: false },
+            { main: "chocolate_day.png", bg: "chocolate.jpg", isVideo: false },
+            { main: "teddy_day.png", bg: "teddy.jpg", isVideo: false },
+            { main: "promise_day.png", bg: "promise.jpg", isVideo: false },
+            { main: "hug_day.png", bg: "hug.jpg", isVideo: false },
+            { main: "kiss_day.png", bg: "kiss.jpg", isVideo: false },
+            { main: "ask.mp4", bg: "ask-img.jpg", isVideo: true }, 
+            // PAGE 8: This is where they go after clicking Yes/No
+            { main: "celebration.png", bg: "love.jpg", isVideo: false }
+        ];
+
+        let currentPage = 0;
+
+        function changePage(direction) {
+            const imgElement = document.getElementById('main-img');
+            const videoElement = document.getElementById('final-video');
+            const bgElement = document.getElementById('bg');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const choiceContainer = document.getElementById('choice-container');
+
+            imgElement.style.opacity = 0;
+            videoElement.style.opacity = 0;
+            choiceContainer.style.display = "none";
+
+            setTimeout(() => {
+                currentPage += direction;
+                const pageData = pages[currentPage];
+
+                bgElement.style.backgroundImage = `url('${pageData.bg}')`;
+
+                if (pageData.isVideo) {
+                    imgElement.style.display = "none";
+                    videoElement.style.display = "block";
+                    videoElement.src = pageData.main;
+                    videoElement.style.opacity = 1;
+                    videoElement.play();
+                    choiceContainer.style.display = "flex";
+                    nextBtn.style.display = "none"; 
+                } else {
+                    imgElement.style.display = "block";
+                    videoElement.style.display = "none";
+                    videoElement.pause(); 
+                    imgElement.src = pageData.main;
+                    imgElement.style.opacity = 1;
+                    
+                    // Logic to handle the very last page
+                    if (currentPage === pages.length - 1) {
+                        nextBtn.style.display = "none"; // Hide next button on the final celebration page
+                    } else {
+                        nextBtn.style.display = "block";
+                        nextBtn.innerText = "Next →";
+                    }
+                }
+
+                prevBtn.disabled = (currentPage === 0);
+            }, 500); 
+        }
+    </script>
+</body>
+</html>
